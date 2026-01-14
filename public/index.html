@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BÁN KHÓA HỌC</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  
+  <!-- header -->
+  <header class="header">
+    <div class="container">
+      <h1 class="logo">Better Call Thanh</h1>
+      
+      <!-- dk dn -->
+      <div id="auth-status" class="auth-status">
+        <button onclick="showLoginModal()" class="btn btn-outline">Đăng nhập</button>
+        <button onclick="showRegisterModal()" class="btn btn-primary">Đăng ký</button>
+      </div>
+    </div>
+  </header>
+  
+  <!-- main -->
+  <main class="main">
+    <div class="container">
+      
+      <!-- search -->
+      <div class="search-section">
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="Tìm kiếm khóa học..." 
+          class="search-input"
+        >
+      </div>
+      
+      <!-- instructor panel button -->
+      <div id="instructor-panel-wrapper" style="display: none; margin-bottom: 1rem;">
+        <button id="toggle-instructor-panel" class="btn btn-primary" onclick="toggleInstructorPanelVisibility()">
+          <span id="toggle-instructor-text">▼</span> Thêm khóa học mới
+        </button>
+      </div>
+      
+      <!-- instructor panel -->
+      <div id="instructor-panel" class="instructor-panel" style="display: none;">
+        <div class="panel-header">
+          <h2>Thêm khóa học mới</h2>
+          <p>Tạo khóa học với nhiều chương, mỗi chương có thể là text, PDF hoặc video YouTube.</p>
+        </div>
+        <form id="create-course-form" class="instructor-form" enctype="multipart/form-data">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên khóa học:</label>
+              <input type="text" id="create-title" required>
+            </div>
+            <div class="form-group">
+              <label>Giá (VND):</label>
+              <input type="number" id="create-price" min="0" step="1000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Mô tả khóa học (giới thiệu chung):</label>
+            <textarea id="create-description" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Video giới thiệu khóa học (YouTube URL, tùy chọn):</label>
+            <input type="text" id="create-intro-youtube" placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/...">
+            <small style="color: #64748b; font-size: 12px;">Video này có thể xem miễn phí mà không cần mua khóa học</small>
+          </div>
+
+          <div class="lessons-header">
+            <h3>Danh sách chương / bài học</h3>
+            <p>Mỗi chương nên có ít nhất một trong ba loại nội dung: đoạn text, file PDF hoặc video YouTube.</p>
+          </div>
+
+          <div id="lessons-container" class="lessons-container">
+            <!-- JS sẽ thêm các khối chương vào đây -->
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addLesson()">
+            + Thêm chương
+          </button>
+
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 16px;">
+            Đăng khóa học
+          </button>
+        </form>
+      </div>
+      
+      <!-- course -->
+      <div id="course-list" class="course-list">
+        <p class="loading">Đang tải khóa học...</p>
+      </div>
+      
+      <!-- course da mua -->
+      <div id="my-courses-section" class="my-courses-section" style="display: none;">
+        <h2>Khóa học của tôi</h2>
+        <div id="my-courses" class="course-list"></div>
+      </div>
+      
+      <!-- Quản lý khóa học (giảng viên) -->
+      <div id="instructor-courses-section" class="my-courses-section" style="display: none;">
+        <h2>Quản lý khóa học</h2>
+        <div id="instructor-courses" class="course-list"></div>
+      </div>
+      
+    </div>
+  </main>
+  
+  <!-- modal dn -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('login-modal')">&times;</span>
+      <h2>Đăng nhập</h2>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Tên đăng nhập:</label>
+          <input type="text" id="login-username" required>
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu:</label>
+          <input type="password" id="login-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
+      </form>
+      <div class="auth-links">
+        <button type="button" class="link-btn" onclick="closeModal('login-modal'); showForgotModal()">Quên mật khẩu?</button>
+        <span>•</span>
+        <button type="button" class="link-btn" onclick="closeModal('login-modal'); showRegisterModal()">Đăng ký ngay</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- modal dk -->
+  <div id="register-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('register-modal')">&times;</span>
+      <h2>Đăng ký tài khoản</h2>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Tên đăng nhập:</label>
+          <input type="text" id="register-username" required minlength="3">
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu:</label>
+          <input type="password" id="register-password" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label>Vai trò:</label>
+          <div class="role-options">
+            <label class="role-card">
+              <input type="radio" name="register-role" value="student" checked>
+              <div>
+                <strong>Học viên</strong>
+                <p>Tham gia và mua các khóa học.</p>
+              </div>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="register-role" value="instructor">
+              <div>
+                <strong>Giảng viên</strong>
+                <p>Tạo khóa học và chia sẻ tài liệu.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Đăng ký</button>
+      </form>
+      <p class="modal-footer">
+        Đã có tài khoản? 
+        <a href="#" onclick="closeModal('register-modal'); showLoginModal()">Đăng nhập</a>
+      </p>
+    </div>
+  </div>
+  
+
+    <!-- forgot / reset modals -->
+    <div id="forgot-modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('forgot-modal')">&times;</span>
+        <h2>Yêu cầu đặt lại mật khẩu</h2>
+        <form id="forgot-form" onsubmit="handleForgotPassword(event)">
+          <div class="form-group">
+            <label>Tên đăng nhập:</label>
+            <input type="text" id="forgot-username" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Gửi yêu cầu</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="reset-modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('reset-modal')">&times;</span>
+        <h2>Đặt lại mật khẩu</h2>
+        <form id="reset-form" onsubmit="handleResetPassword(event)">
+          <div class="form-group">
+            <label>Token:</label>
+            <input type="text" id="reset-token" required>
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu mới:</label>
+            <input type="password" id="reset-password" required minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Đặt lại mật khẩu</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="course-detail-modal" class="modal">
+    <div class="modal-content modal-large">
+      <span class="close" onclick="closeModal('course-detail-modal')">&times;</span>
+      <div id="course-detail-content"></div>
+    </div>
+  </div>
+
+  <div id="wallet-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('wallet-modal')">&times;</span>
+      <h2>Ví tiền ảo</h2>
+      <p>Số dư hiện tại: <strong id="wallet-balance">0&nbsp;₫</strong></p>
+      <form id="topup-form" onsubmit="handleTopup(event)">
+        <div class="form-group">
+          <label>Số tiền nạp (VND):</label>
+          <input type="number" id="topup-amount" min="1000" step="1000" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Nạp tiền</button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal chỉnh sửa khóa học -->
+  <div id="edit-course-modal" class="modal">
+    <div class="modal-content modal-large">
+      <span class="close" onclick="closeModal('edit-course-modal')">&times;</span>
+      <h2>Chỉnh sửa khóa học</h2>
+      <form id="edit-course-form" class="instructor-form" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tên khóa học:</label>
+            <input type="text" id="edit-title" required>
+          </div>
+          <div class="form-group">
+            <label>Giá (VND):</label>
+            <input type="number" id="edit-price" min="0" step="1000" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Mô tả khóa học:</label>
+          <textarea id="edit-description" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Video giới thiệu khóa học (YouTube URL, tùy chọn):</label>
+          <input type="text" id="edit-intro-youtube" placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/...">
+          <small style="color: #64748b; font-size: 12px;">Video này có thể xem miễn phí mà không cần mua khóa học</small>
+        </div>
+        <div id="edit-lessons-container" class="lessons-container">
+          <!-- JS sẽ thêm các chương vào đây -->
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="addEditLesson()">
+          + Thêm chương
+        </button>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 16px;">
+          Lưu thay đổi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  
+  <script src="/js/app.js"></script>
+</body>
+</html>
